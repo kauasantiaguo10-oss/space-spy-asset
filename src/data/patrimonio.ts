@@ -8,6 +8,8 @@ export interface Item {
 export interface Posto {
   numero: number;
   nome: string;
+  /** ocupante do turno da tarde, quando diferente */
+  nomeTarde?: string;
   divisao: Divisao;
   vaga?: boolean;
   itens: Item[];
@@ -15,6 +17,18 @@ export interface Posto {
   x: number;
   y: number;
 }
+
+export type Turno = "manha" | "tarde";
+
+export const turnos: { id: Turno; label: string }[] = [
+  { id: "manha", label: "Manhã" },
+  { id: "tarde", label: "Tarde" },
+];
+
+/** nome exibido no posto conforme o turno */
+export const nomeDoPosto = (p: Posto, turno: Turno) =>
+  turno === "tarde" && p.nomeTarde ? p.nomeTarde : p.nome;
+
 
 const W = 1920;
 const H = 1080;
