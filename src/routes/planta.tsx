@@ -1,7 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import plantaAsset from "@/assets/planta.png.asset.json";
-import { postos, itensComuns, type Posto, type Divisao } from "@/data/patrimonio";
+import {
+  postos,
+  itensComuns,
+  turnos,
+  nomeDoPosto,
+  type Posto,
+  type Divisao,
+  type Turno,
+} from "@/data/patrimonio";
 
 export const Route = createFileRoute("/planta")({
   head: () => ({
@@ -32,6 +40,7 @@ const divCor: Record<Divisao, string> = {
 
 function Planta() {
   const [selecionado, setSelecionado] = useState<Posto | null>(null);
+  const [turno, setTurno] = useState<Turno>("manha");
 
   return (
     <main className="min-h-screen bg-background">
@@ -40,12 +49,35 @@ function Planta() {
           <div>
             <h1 className="text-lg font-semibold text-foreground">Planta do bloco</h1>
             <p className="text-sm text-muted-foreground">
-              Toque em um número para ver o patrimônio do posto.
+              Toque em um número para ver o patrimônio do posto. Turno da tarde mostra quem ocupa a mesma cadeira.
             </p>
           </div>
-          <Link to="/" className="text-sm font-medium text-primary hover:underline">
-            ← Início
-          </Link>
+          <div className="flex items-center gap-3">
+            <div
+              role="group"
+              aria-label="Turno"
+              className="inline-flex rounded-full border border-border bg-secondary p-1"
+            >
+              {turnos.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTurno(t.id)}
+                  aria-pressed={turno === t.id}
+                  className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+                    turno === t.id
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <Link to="/" className="text-sm font-medium text-primary hover:underline">
+              ← Início
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -64,8 +96,8 @@ function Planta() {
                   key={p.numero}
                   type="button"
                   onClick={() => setSelecionado(p)}
-                  aria-label={`Posto ${p.numero} — ${p.nome}`}
-                  title={`${p.numero}. ${p.nome}`}
+                  aria-label={`Posto ${p.numero} — ${nomeDoPosto(p, turno)}`}
+                  title={`${p.numero}. ${nomeDoPosto(p, turno)}`}
                   className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card text-[0.6rem] font-bold text-primary-foreground transition-transform hover:scale-125 ${
                     divCor[p.divisao]
                   } ${ativo ? "scale-125 marker-pulse ring-2 ring-ring" : "opacity-90"}`}
@@ -100,7 +132,14 @@ function Planta() {
                   Posto {selecionado.numero} ·{" "}
                   {selecionado.divisao === "COMUM" ? "Área comum" : selecionado.divisao}
                 </p>
-                <h2 className="mt-1 text-xl font-semibold text-foreground">{selecionado.nome}</h2>
+                <h2 className="mt-1 text-xl font-semibold text-foreground">
+                  {nomeDoPosto(selecionado, turno)}
+                </h2>
+                {turno === "tarde" && selecionado.nomeTarde && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Cadeira de {selecionado.nome} (manhã)
+                  </p>
+                )}
                 {selecionado.itens.length > 0 ? (
                   <ul className="mt-4 space-y-2">
                     {selecionado.itens.map((i) => (
