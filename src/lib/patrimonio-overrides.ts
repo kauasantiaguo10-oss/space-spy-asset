@@ -33,8 +33,12 @@ export function applyOverrides(overrides: Overrides): Posto[] {
       const o = overrides[p.numero];
       if (!o) return p;
       const nome = o.nome?.trim() ? o.nome.trim() : p.nome;
-      const nomeTarde = o.nomeTarde !== undefined ? o.nomeTarde.trim() || undefined : p.nomeTarde;
-      return { ...p, nome, nomeTarde, vaga: p.vaga && nome === p.nome };
+      const nomeTarde = o.nomeTarde !== undefined ? o.nomeTarde.trim() : p.nomeTarde;
+      const next: Posto = { ...p, nome };
+      if (nomeTarde) next.nomeTarde = nomeTarde;
+      else delete next.nomeTarde;
+      if (p.vaga && nome !== p.nome) delete next.vaga;
+      return next;
     });
 }
 
