@@ -78,6 +78,10 @@ export const itensComuns: { divisao: Divisao; descricao: string; numero: string 
   { divisao: "CGAUX", descricao: "Teclado Elisângela (CGAUX)", numero: "071331" },
   { divisao: "CGAUX", descricao: "Gaveta Elisângela (CGAUX)", numero: "057960" },
   { divisao: "COTDI", descricao: "Armário COTDI", numero: "049545" },
+  { divisao: "COMUM", descricao: "Computador (ETR) — servidor remoto Liliane", numero: "40383083" },
+  { divisao: "COMUM", descricao: "Computador (ETR) — servidor remoto", numero: "39442378" },
+  { divisao: "COMUM", descricao: "Computador (ETR) — servidor remoto", numero: "66499" },
+  { divisao: "COMUM", descricao: "Computador (ETR) — servidor remoto", numero: "65656" },
 ];
 
 export const divisoes: { id: Divisao; label: string }[] = [
