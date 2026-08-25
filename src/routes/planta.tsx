@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import plantaAsset from "@/assets/planta.png.asset.json";
 import {
-  postos,
   itensComuns,
   turnos,
   nomeDoPosto,
@@ -10,6 +9,7 @@ import {
   type Divisao,
   type Turno,
 } from "@/data/patrimonio";
+import { usePostos } from "@/lib/patrimonio-overrides";
 
 export const Route = createFileRoute("/planta")({
   head: () => ({
@@ -41,6 +41,7 @@ const divCor: Record<Divisao, string> = {
 function Planta() {
   const [selecionado, setSelecionado] = useState<Posto | null>(null);
   const [turno, setTurno] = useState<Turno>("manha");
+  const { postos } = usePostos();
 
   return (
     <main className="min-h-screen bg-background">
@@ -74,6 +75,9 @@ function Planta() {
                 </button>
               ))}
             </div>
+            <Link to="/admin" className="text-sm font-medium text-primary hover:underline">
+              Administrador
+            </Link>
             <Link to="/" className="text-sm font-medium text-primary hover:underline">
               ← Início
             </Link>
