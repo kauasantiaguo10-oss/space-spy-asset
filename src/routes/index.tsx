@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { postos, itensComuns, divisoes } from "@/data/patrimonio";
+import { itensComuns, divisoes } from "@/data/patrimonio";
+import { usePostos } from "@/lib/patrimonio-overrides";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { postos } = usePostos();
   const totalItens = postos.reduce((s, p) => s + p.itens.length, 0) + itensComuns.length;
   const ocupados = postos.filter((p) => !p.vaga).length;
 
