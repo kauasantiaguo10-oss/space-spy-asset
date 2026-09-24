@@ -17,10 +17,12 @@ import {
   writeExtras,
   applyOverrides,
   proximoNumero,
+  fetchEstado,
   type Overrides,
   type PostoExtra,
 } from "@/lib/patrimonio-overrides";
-import { getAdminStatus, unlockAdmin, lockAdmin } from "@/lib/admin.functions";
+import { getAdminStatus, unlockAdmin, lockAdmin, salvarEstado } from "@/lib/admin.functions";
+import plantaAsset from "@/assets/planta.png.asset.json";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -136,19 +138,51 @@ function Painel({ onSair }: { onSair: () => void }) {
   // edição de itens de um posto existente
   const [postoItens, setPostoItens] = useState("");
 
+  const publicar = useServerFn(salvarEstado);
+  const [pendente, setPendente] = useState(false);
+  const [statusPub, setStatusPub] = useState<"" | "salvando" | "ok" | "erro">("");
+
   useEffect(() => {
-    setOverrides(readOverrides());
-    setExtras(readExtras());
+    const temRascunho = window.localStorage.getItem("patrimonio-rascunho-v1") === "1";
+    if (temRascunho) {
+      setOverrides(readOverrides());
+      setExtras(readExtras());
+      setPendente(true);
+    } else {
+      fetchEstado().then((e) => {
+        if (!e) return;
+        setOverrides(e.overrides);
+        setExtras(e.extras);
+      });
+    }
   }, []);
+
+  const marcarPendente = () => {
+    window.localStorage.setItem("patrimonio-rascunho-v1", "1");
+    setPendente(true);
+    setStatusPub("");
+  };
 
   const salvar = (next: Overrides) => {
     setOverrides(next);
     writeOverrides(next);
+    marcarPendente();
   };
 
   const salvarExtras = (next: PostoExtra[]) => {
     setExtras(next);
     writeExtras(next);
+    marcarPendente();
+  };
+
+  const salvarNoSite = async () => {
+    setStatusPub("salvando");
+    const r = await publicar({ data: { overrides, extras } });
+    if (r.ok) {
+      window.localStorage.removeItem("patrimonio-rascunho-v1");
+      setPendente(false);
+      setStatusPub("ok");
+    } else setStatusPub("erro");
   };
 
   const visiveis = applyOverrides(overrides, extras);
