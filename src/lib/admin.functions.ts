@@ -42,3 +42,24 @@ export const lockAdmin = createServerFn({ method: "POST" }).handler(async () => 
   await session.clear();
   return { ok: true as const };
 });
+
+/** Publica as alterações do administrador para todos os acessos. */
+export const salvarEstado = createServerFn({ method: "POST" })
+  .inputValidator((data: { overrides: unknown; extras: unknown }) => {
+    if (typeof data !== "object" || data === null) throw new Error("dados inválidos");
+    if (typeof data.overrides !== "object" || data.overrides === null) throw new Error("overrides inválido");
+    if (!Array.isArray(data.extras)) throw new Error("extras inválido");
+    return data as { overrides: Record<string, unknown>; extras: unknown[] };
+  })
+  .handler(async ({ data }) => {
+    const session = await useSession<AdminSession>(config());
+    if (session.data.unlocked !== true) return { ok: false as const, erro: "Não autorizado" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("app_state").upsert({
+      key: "patrimonio",
+      value: { overrides: data.overrides, extras: data.extras } as never,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) return { ok: false as const, erro: error.message };
+    return { ok: true as const };
+  });
