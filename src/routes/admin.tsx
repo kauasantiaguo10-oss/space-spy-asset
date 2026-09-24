@@ -357,28 +357,37 @@ function Painel({ onSair }: { onSair: () => void }) {
                   ))}
                 </select>
               </label>
-              <label className="text-sm text-muted-foreground">
-                Posição X (%)
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={novoX}
-                  onChange={(e) => setNovoX(e.target.value)}
-                  className="mt-1 block w-24 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
-                />
-              </label>
-              <label className="text-sm text-muted-foreground">
-                Posição Y (%)
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={novoY}
-                  onChange={(e) => setNovoY(e.target.value)}
-                  className="mt-1 block w-24 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
-                />
-              </label>
+            </div>
+
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                Clique na planta onde o posto {proximoNumero(extras)} vai ficar
+              </p>
+              <div
+                className="relative mt-2 w-full cursor-crosshair overflow-hidden rounded border border-border"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setNovoX(String(((e.clientX - r.left) / r.width) * 100));
+                  setNovoY(String(((e.clientY - r.top) / r.height) * 100));
+                }}
+              >
+                <img src={plantaAsset.url} alt="Planta para posicionar o novo posto" className="w-full select-none" draggable={false} />
+                {visiveis.map((p) => (
+                  <span
+                    key={p.numero}
+                    className="pointer-events-none absolute flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-muted-foreground text-[0.5rem] font-bold text-background opacity-70"
+                    style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                  >
+                    {p.numero}
+                  </span>
+                ))}
+                <span
+                  className="pointer-events-none absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-card bg-primary text-[0.6rem] font-bold text-primary-foreground marker-pulse"
+                  style={{ left: `${novoX}%`, top: `${novoY}%` }}
+                >
+                  {proximoNumero(extras)}
+                </span>
+              </div>
             </div>
 
             <EditorItens
