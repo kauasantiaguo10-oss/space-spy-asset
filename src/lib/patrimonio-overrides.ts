@@ -99,22 +99,29 @@ export function applyOverrides(overrides: Overrides, extras: PostoExtra[] = []):
   return [...base, ...novos].sort((a, b) => a.numero - b.numero);
 }
 
-/** Postos com os ajustes feitos na tela de administrador aplicados. */
+/** Lê o estado publicado no site (válido para todos os acessos). */
+export async function fetchEstado(): Promise<{ overrides: Overrides; extras: PostoExtra[] } | null> {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data } = await supabase.from("app_state").select("value").eq("key", "patrimonio").maybeSingle();
+  if (!data) return null;
+  const v = data.value as { overrides?: Overrides; extras?: PostoExtra[] };
+  return { overrides: v.overrides ?? {}, extras: v.extras ?? [] };
+}
+
+/** Postos publicados pelo administrador, aplicados sobre os dados originais. */
 export function usePostos() {
   const [overrides, setOverrides] = useState<Overrides>({});
   const [extras, setExtras] = useState<PostoExtra[]>([]);
 
   useEffect(() => {
-    const sync = () => {
-      setOverrides(readOverrides());
-      setExtras(readExtras());
-    };
-    sync();
-    window.addEventListener("patrimonio-overrides", sync);
-    window.addEventListener("storage", sync);
+    let vivo = true;
+    fetchEstado().then((e) => {
+      if (!vivo || !e) return;
+      setOverrides(e.overrides);
+      setExtras(e.extras);
+    });
     return () => {
-      window.removeEventListener("patrimonio-overrides", sync);
-      window.removeEventListener("storage", sync);
+      vivo = false;
     };
   }, []);
 
