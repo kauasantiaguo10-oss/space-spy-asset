@@ -258,7 +258,26 @@ function Painel({ onSair }: { onSair: () => void }) {
               Adicione postos, cadastre itens, troque pessoas de lugar ou remova postos da planta.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs text-muted-foreground">
+              {statusPub === "salvando"
+                ? "Salvando…"
+                : statusPub === "ok"
+                  ? "Salvo no site para todos ✓"
+                  : statusPub === "erro"
+                    ? "Erro ao salvar — tente de novo"
+                    : pendente
+                      ? "Alterações não salvas"
+                      : "Tudo salvo"}
+            </span>
+            <button
+              type="button"
+              onClick={salvarNoSite}
+              disabled={statusPub === "salvando"}
+              className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >
+              Salvar no site
+            </button>
             <Link to="/planta" className="text-sm font-medium text-primary hover:underline">
               Ver planta
             </Link>
